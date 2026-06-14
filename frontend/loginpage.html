@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+            width: 300px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+
+
+        #eye {
+            cursor: pointer;
+            transform: translateY(-50%);
+            position: absolute;
+            top: 50%;
+            right: 10px;
+        }
+
+        .eye-container {
+            position: relative;
+
+        }
+
+        .error {
+            color: red;
+        }
+
+        #loginsuccess {
+
+            color: green;
+            size: 15px;
+            margin-top: 10px;
+            display: block;
+            text-align: center;
+
+        }
+    </style>
+</head>
+
+<body>
+
+
+    <div class="container">
+        <h2>Login</h2>
+
+        <form>
+            <input id="username" type="text" placeholder="Enter Name" required>
+            <small id="usernameError" class="error"></small>
+            <div class="eye-container">
+                <input id="user-input" type="password" class="form-control" oninput="checkPasswordStrength()"
+                    placeholder="Enter Password" required>
+                <small id="passwordError" class="error"></small>
+                <span id="eye" onclick="eyeVisible()">👁️</span>
+            </div>
+            <small id="passWordStrength"></small>
+
+
+         
+            <button type="button" onclick="validateUser()">Login</button>
+            <small id="loginsuccess"></small>
+
+
+
+        </form>
+
+
+    </div>
+    <script>
+
+
+        function validateUser() {
+            let username = document.getElementById('username').value.trim();
+            let password = document.getElementById('user-input').value.trim();
+
+            document.getElementById("usernameError").textContent = "";
+            document.getElementById("passwordError").textContent = "";
+            document.getElementById("loginsuccess").textContent = "";
+
+            let isValid = true;
+
+            if (username === "") {
+                document.getElementById("usernameError").textContent = "username cannot be empty";
+                isValid = false;
+
+            }
+
+
+            if (password === "") {
+                document.getElementById("passwordError").textContent = "password cannot be empty";
+                isValid = false;
+
+            }
+
+            if (isValid) {
+                addUser();
+            }
+
+
+
+        }
+
+
+
+
+        function addUser() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('user-input').value.trim();
+
+            // console.log('sending', username, password);
+            fetch('http://localhost:3000/add-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+                .then(response => response.text())
+                // .then(result => console.log(result))
+                // .catch(error => console.error(error));
+
+
+                //  .then(data => {
+                //     alert(data);
+                //     location.reload();
+                // })
+
+                .then(data => {
+
+                    if (data === 'Login is successfull') {
+                        document.getElementById("loginsuccess").textContent = 'Login is successfull';
+
+
+
+                        setTimeout(() => {
+                            location.reload();
+
+                        }, 3000);
+                    }
+
+                })
+
+
+                .catch(error => {
+                    console.log(error);
+
+                })
+        }
+
+
+
+        function checkPasswordStrength() {
+            const password = document.getElementById("user-input").value;
+
+            let score = 0;
+
+            const hasUpperCase = /[A-Z]/.test(password);
+            const hasLowerCase = /[a-z]/.test(password);
+            const hasNumbers = /[0-9]/.test(password);
+            const hasSpecialChar = /[^A-Za-z0-9]/.test(password);
+
+            if (hasUpperCase) score++;
+            if (hasLowerCase) score++;
+            if (hasNumbers) score++;
+            if (hasSpecialChar) score++;
+            if(password.length >6) score++;
+
+            const strength = document.getElementById("passWordStrength");
+
+            if(password === 0){
+                strength.textContent="";
+            }
+              else if(score <= 2){
+                strength.textContent="weak";
+                strength.style.color="red";
+            }
+             else if(score <=4){
+                strength.textContent="medium";
+                strength.style.color="orange";
+            }
+             else{
+                strength.textContent="Strong";
+                strength.style.color=" green";
+            }
+
+        }
+
+
+
+            //     updateRule("length", password.length >= 8);
+            //     updateRule("upper", /[A-Z]/.test(password));
+            //     updateRule("lower", /[a-z]/.test(password));
+            //     updateRule("number", /[0-9]/.test(password));
+            //     updateRule("special", /[^A-Za-z0-9]/.test(password));
+
+
+            // }
+
+
+            // function updateRule(id, valid) {
+            //     const element = document.getElementById(id);
+
+            //     if (valid) {
+            //         element.innerHTML = "✅ " + element.textContent.substring(2);
+            //         element.style.color = "green";
+
+            //     } else {
+            //         element.innerHTML = "❌ " + element.textContent.substring(2);
+            //         element.style.color = "red";
+            //     }
+
+            // }
+        
+
+
+        function eyeVisible() {
+            const password = document.getElementById("user-input");
+            const eye = document.getElementById("eye");
+
+            if (password.type === "password") {
+                password.type = "text";
+                eye.textContent = "👁️";
+
+            } else {
+                password.type = "password";
+                eye.textContent = "👁️";
+
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </script>
+
+
+</body>
+
+</html>
